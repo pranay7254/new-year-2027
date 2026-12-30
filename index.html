@@ -13,6 +13,22 @@ body.light{--bg:#f7f3ff;--card:rgba(255,255,255,.82);--line:rgba(91,55,150,.18);
 </style>
 </head>
 <body>
+  <audio id="bgMusic" src="sartaaj.mp3" loop preload="auto"></audio>
+<button id="musicBtn" onclick="toggleMusic()" style="
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;">
+  🔇 Play Music
+</button>
 <canvas id="fx"></canvas>
 <div class="wrap">
 <header class="topbar"><div class="brand">✨ NEW YEAR <span>2027</span></div><div class="top-actions"><button class="small-btn" id="themeBtn" aria-label="Toggle theme">☀️</button><button class="small-btn" id="soundBtn" aria-label="Toggle celebration sound">🔇</button></div></header>
@@ -62,6 +78,31 @@ function burst(x,y,count=35){for(let i=0;i<count;i++){let a=Math.random()*Math.P
 function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.985;p.life-=.018;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)}ctx.globalAlpha=1;if(particles.length)raf=requestAnimationFrame(animate);else{cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth,innerHeight)}}
 $('bigBurst').onclick=()=>{burst(innerWidth*.5,innerHeight*.3,80);setTimeout(()=>burst(innerWidth*.22,innerHeight*.42,55),180);setTimeout(()=>burst(innerWidth*.78,innerHeight*.38,55),350);if(audioOn)playTone()};document.addEventListener('click',e=>{if(!e.target.closest('button,input,label'))burst(e.clientX,e.clientY,22)});setTimeout(()=>$('bigBurst').click(),500);
 })();
+  const bgMusic = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+  let musicStarted = false;
+
+  function toggleMusic() {
+    if (bgMusic.paused) {
+      bgMusic.play().then(() => {
+        musicBtn.textContent = '🔊 Mute';
+        musicStarted = true;
+      }).catch(() => {});
+    } else {
+      bgMusic.pause();
+      musicBtn.textContent = '🔇 Play Music';
+    }
+  }
+
+  // Screen par pehli baar tap/click karte hi gaana bajega
+  document.addEventListener('click', function () {
+    if (!musicStarted) {
+      bgMusic.play().then(() => {
+        musicBtn.textContent = '🔊 Mute';
+        musicStarted = true;
+      }).catch(() => {});
+    }
+  }, { once: true });
 </script>
 </body>
 </html>
