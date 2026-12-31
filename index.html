@@ -41,7 +41,40 @@ body.light{--bg:#f7f3ff;--card:rgba(255,255,255,.82);--line:rgba(91,55,150,.18);
 <h1>Happy New Year</h1><div class="year">2027</div>
 <p class="subtitle" id="greeting">Hey Dost, ready for the next chapter? May this year bring big smiles, brave beginnings and unforgettable memories. 🚀</p>
 <div class="actions"><button class="btn primary" id="bigBurst">🎆 Launch Fireworks</button><button class="btn" id="editName">✏️ Personalise Wish</button></div>
-<div id="namePanel" hidden class="section" style="max-width:520px;margin:18px auto 0;text-align:left"><label for="nameInput" class="muted">Enter your friend's name</label><div class="input-row"><input class="input" id="nameInput" maxlength="25" placeholder="e.g. Rahul"><button class="btn primary" id="setName">Set</button></div><div class="share-preview" id="sharePreview">Personalised share link will appear here.</div><div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="copyLink">📋 Copy link</button><button class="btn" id="whatsapp">🟢 Share on WhatsApp</button></div></div>
+<div id="wishBox" style="
+  margin: 24px auto;
+  max-width: 560px;
+  padding: 28px 22px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.14), rgba(168, 85, 247, 0.16));
+  border: 2px solid rgba(255, 215, 0, 0.55);
+  box-shadow: 0 0 35px rgba(255, 215, 0, 0.18);
+  text-align: center;">
+  
+  <p style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #facc15; margin-bottom: 10px;">
+    ✨ Special 2027 Wish ✨
+  </p>
+
+  <h2 id="wishRecipient" style="font-size: 32px; font-weight: 800; color: #ffffff; margin: 0 0 12px 0; line-height: 1.2;">
+    Happy New Year, Dost! 🎉
+  </h2>
+
+  <p style="font-size: 16px; color: #e2e8f0; margin: 0 0 18px 0; line-height: 1.5;">
+    2026 mein jo bhi jhela, uske liye thanks. 2027 mein milke phodte hain!
+  </p>
+
+  <div style="
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 15px;
+    color: #fde047;
+    font-weight: 600;">
+    — From: <span id="wishSender">Pranay</span>
+  </div>
+</div>
 </section>
 <section class="section">
 <div class="section-head"><h2>⏳ Countdown to a new beginning</h2><span class="muted" id="countLabel">Counting down…</span></div>
@@ -100,6 +133,65 @@ $('bigBurst').onclick=()=>{burst(innerWidth*.5,innerHeight*.3,80);setTimeout(()=
     setTimeout(() => {
       startOverlay.style.display = 'none';
     }, 600);
+  }
+
+  // 1. URL se receiver (?name=) aur sender (?from=) ka naam read karo
+  const params = new URLSearchParams(window.location.search);
+  const friendName = params.get('name');
+  const senderName = params.get('from');
+
+  if (friendName) {
+    document.getElementById('wishRecipient').textContent = `Happy New Year, ${friendName}! 🎉`;
+  }
+  if (senderName) {
+    document.getElementById('wishSender').textContent = senderName;
+  }
+
+  // 2. Countdown to 1 Jan 2027, 12:00 AM
+  const targetDate = new Date("January 1, 2027 00:00:00").getTime();
+  let celebrated = false;
+
+  const timer = setInterval(() => {
+    const now = new Date().getTime();
+    const diff = targetDate - now;
+
+    if (diff <= 0) {
+      clearInterval(timer);
+      if (!celebrated) {
+        celebrated = true;
+        triggerNewYearCelebration();
+      }
+      return;
+    }
+  }, 1000);
+
+  // Countdown zero hone par kya hoga
+  function triggerNewYearCelebration() {
+    // Countdown element ko celebration message mein badlo (apni id match kar lena)
+    const countdownEl = document.getElementById('countdown') || document.querySelector('.countdown');
+    if (countdownEl) {
+      countdownEl.innerHTML = `
+        <div style="font-size: 28px; font-weight: 800; color: #facc15; padding: 14px;">
+          🎆 It's 2027! Happy New Year! 🎆
+        </div>`;
+    }
+
+    // Wish box ko glow highlight karo
+    const wishBox = document.getElementById('wishBox');
+    if (wishBox) {
+      wishBox.style.transform = 'scale(1.03)';
+      wishBox.style.transition = 'transform 0.5s ease, box-shadow 0.5s ease';
+      wishBox.style.boxShadow = '0 0 60px rgba(250, 204, 21, 0.55)';
+    }
+
+    // Agar page mein confetti burst function hai to har 1.5s mein fireworks chalao
+    if (typeof launchConfetti === 'function') {
+      launchConfetti();
+      setInterval(launchConfetti, 1500);
+    } else if (typeof triggerBigBurst === 'function') {
+      triggerBigBurst();
+      setInterval(triggerBigBurst, 1500);
+    }
   }
 </script>
 </body>
